@@ -1,0 +1,41 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,hyperref}
+\title{Explainable Machine Learning for Early Alzheimer's Disease Prediction Using Cognitive and Clinical Data}
+\author{Fatma Kamiloğlu\\Istanbul Arel University\\Department of Computer Engineering}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This project implements an interpretable binary classification workflow using cognitive, functional and clinical variables. Logistic regression, random forest and gradient boosting are compared using a stratified holdout set. SHAP is used to explain random forest predictions. A reproducible synthetic dataset demonstrates the pipeline; the reported results do not establish clinical validity or early disease detection. The software also accepts a compatible external clinical CSV for future validation.
+\end{abstract}
+\section{Introduction}
+Alzheimer's disease is a progressive neurodegenerative disorder associated with cognitive and functional decline. Machine learning can support research into risk assessment, but opaque predictions and biased datasets limit clinical applicability. This study investigates a transparent classification pipeline and its evaluation. Early prediction is the intended research objective, not an established outcome of the present experiment.
+\section{Background and Related Work}
+The Mini-Mental State Examination (MMSE) is a widely used cognitive assessment \cite{folstein}. Random forests aggregate decision trees \cite{breiman}, while gradient boosting sequentially improves an ensemble \cite{friedman}. SHAP attributes model output to individual features using principles from cooperative game theory \cite{lundberg}. Such attributions describe model behavior rather than causal effects.
+\section{Data and Methodology}
+The demonstration generates 1,000 synthetic records with a fixed random seed. Binary labels are sampled from a logistic probability function using selected cognitive and clinical features. No real patient records are included. The input schema is shown below.
+\begin{center}\begin{tabular}{ll}\toprule Variable & Meaning\\\midrule Age & Age in years\\MMSE & Cognitive assessment score\\FunctionalAssessment & Functional ability score\\ADL & Activities of daily living\\MemoryComplaints & Binary memory complaint indicator\\FamilyHistoryAlzheimers & Binary family history indicator\\Diabetes, Hypertension & Binary clinical indicators\\BMI & Body mass index\\Diagnosis & Binary target (0 or 1)\\\bottomrule\end{tabular}\end{center}
+The data are split into 75\% training and 25\% testing using stratification and seed 42. Median imputation is fitted only on training data; logistic regression additionally uses standardization. Patient identifiers are excluded and repeated patient identifiers are rejected to prevent accidental patient overlap. Models use fixed settings rather than test-set tuning. Random forest uses 200 trees and a minimum leaf size of five. The workflow is: data input, preprocessing, training, holdout evaluation and explanation.
+\section{Evaluation Metrics}
+Accuracy measures overall correctness; precision measures the fraction of positive predictions that are correct; recall measures the fraction of positive cases detected. The F1 score is $2PR/(P+R)$. ROC-AUC measures ranking discrimination across thresholds. A confusion matrix summarizes true and false predictions at the default threshold.
+\section{Experimental Results}
+\textbf{Synthetic demonstration only.} The following values were obtained by executing the supplied Python implementation on the generated data.
+\begin{center}\begin{tabular}{lrrrrr}\toprule Model & Acc. & Prec. & Recall & F1 & AUC\\\midrule Logistic regression & .728 & .707 & .642 & .673 & .806\\Random forest & .708 & .667 & .661 & .664 & .784\\Gradient boosting & .684 & .642 & .624 & .633 & .762\\\bottomrule\end{tabular}\end{center}
+Logistic regression has the highest AUC in this demonstration, consistent with the logistic label-generation mechanism. Random forest has slightly higher recall. These results cannot be generalized to real patients.
+\begin{figure}[htbp]\centering\includegraphics[width=.64\linewidth]{results/roc.png}\caption{ROC curves on synthetic holdout data.}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=.56\linewidth]{results/confusion.png}\caption{Random forest confusion matrix on synthetic data.}\end{figure}
+\section{Explainable AI}
+TreeSHAP explains the random forest positive-class output using imputed holdout features. A summary plot displays the distribution and direction of feature contributions. Features are ranked by mean absolute SHAP magnitude. The random forest is explained as a nonlinear example, not because it achieved the highest AUC. Associations reflect the synthetic generation process and model behavior.
+\begin{figure}[htbp]\centering\includegraphics[width=.85\linewidth]{results/shap.png}\caption{SHAP summary for the synthetic random forest experiment.}\end{figure}
+\section{Limitations and Ethical Considerations}
+Synthetic data cannot establish diagnostic accuracy, fairness, calibration or clinical utility. A genuine early prediction study requires baseline observations before diagnosis, a defined prediction horizon, longitudinal outcomes, patient-level separation and independent validation. Concurrent cognitive scores may encode diagnostic criteria and cause target leakage. Real data must be de-identified and used with appropriate authorization. Future work should evaluate subgroup performance, calibration, confidence intervals and clinically meaningful thresholds. The prototype is not a medical device and must not be used for patient decisions.
+\section{Conclusion}
+The implemented pipeline demonstrates reproducible classification, metric reporting and model explanation. Clinical and longitudinal validation is necessary before any claim about early Alzheimer's prediction can be supported.
+\begin{thebibliography}{9}
+\bibitem{folstein} M. F. Folstein et al., Mini-mental state: A practical method for grading the cognitive state of patients for the clinician, Journal of Psychiatric Research, 12(3), 189--198, 1975. doi:10.1016/0022-3956(75)90026-6.
+\bibitem{breiman} L. Breiman, Random Forests, Machine Learning, 45, 5--32, 2001. doi:10.1023/A:1010933404324.
+\bibitem{friedman} J. H. Friedman, Greedy function approximation: A gradient boosting machine, Annals of Statistics, 29(5), 1189--1232, 2001.
+\bibitem{lundberg} S. M. Lundberg and S.-I. Lee, A Unified Approach to Interpreting Model Predictions, Advances in Neural Information Processing Systems 30, 2017.
+\end{thebibliography}
+\end{document}
